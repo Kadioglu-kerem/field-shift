@@ -1,26 +1,31 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="language-init.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Farm Planner — Field Shift | NASA Space Apps 2026</title>
-  <meta name="description" content="Try Team Meimei’s live Field Shift Farm Planner. Set a region, water supply, crops and priorities, then run a rotation comparison.">
+  <title data-i18n="meta.planner.title">Farm Planner — Field Shift | NASA Space Apps 2026</title>
+  <meta name="description" content="Try the live Field Shift Farm Planner. Set a region, water supply, crops and priorities, then run a rotation comparison." data-i18n-attr="content:meta.planner.description">
   <meta name="theme-color" content="#fafaf7">
   <link rel="canonical" href="https://kadioglu-kerem.github.io/field-shift/planner.html">
   <link rel="icon" type="image/svg+xml" href="assets/journal-mark.svg">
   <link rel="preload" href="assets/newsreader.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="planner.css">
+  <script src="i18n.js" defer></script><script src="common-i18n.js" defer></script>
+  <meta property="og:locale" content="en_US">
+  <script src="planner-language.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header page-width"><a class="wordmark" href="index.html" aria-label="Field Shift home">Field Shift<span class="wordmark-rule" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a href="index.html">Project</a><a href="research.html">Research notes</a><a href="planner.html" aria-current="page">Farm Planner</a></nav></header>
+  <a class="skip" href="#main" data-i18n="common.skip">Skip to content</a>
+  <header class="site-header page-width"><a class="wordmark" href="index.html" aria-label="Field Shift home" data-i18n-attr="aria-label:common.home">Field Shift<span class="wordmark-rule" aria-hidden="true"></span></a><nav aria-label="Main navigation" data-i18n-attr="aria-label:nav.label"><a href="index.html" data-i18n="nav.project">Project</a><a href="research.html" data-i18n="nav.research">Research notes</a><a href="planner.html" aria-current="page" data-i18n="nav.planner">Farm Planner</a></nav><div class="language-switch" role="group" aria-label="Language preference" data-i18n-attr="aria-label:language.label"><button type="button" data-language="tr" lang="tr" aria-pressed="false">Türkçe</button><button type="button" data-language="en" lang="en" aria-pressed="true">English</button></div></header>
   <main id="main">
     <section class="planner-intro page-width" aria-labelledby="planner-title">
-      <div><p class="section-label">The working tool · Team Meimei</p><h1 id="planner-title">Farm Planner</h1><p>Choose a region, set your farm’s water supply, crops and priorities, then select <strong>Run</strong> to compare rotation options.</p></div>
-      <a class="ink-button" href="https://fieldshift.zeynepunal.net/farm-planner" target="_blank" rel="noopener">Open full screen <span aria-hidden="true">↗</span></a>
+      <div><p class="section-label" data-i18n="planner.label">The working tool</p><h1 id="planner-title" data-i18n="planner.title">Farm Planner</h1><p data-i18n="planner.instructions">Choose a region, set your farm’s water supply, crops and priorities, then select <strong>Run</strong> to compare rotation options.</p></div>
+      <a class="ink-button" href="farm-planner.html" target="_blank" rel="noopener" data-i18n="planner.fullscreen" data-i18n-attr="href:planner.fullscreenHref">Open full screen</a>
     </section>
-    <div class="planner-frame-wrap"><iframe class="planner-frame" src="https://fieldshift.zeynepunal.net/farm-planner" title="Interactive Field Shift Farm Planner — select farm settings and Run to compare rotations" allow="fullscreen"></iframe></div>
-    <p class="planner-caption page-width">The live Team Meimei planner. If it does not load, <a href="https://fieldshift.zeynepunal.net/farm-planner" target="_blank" rel="noopener">open the tool in a separate tab</a>.</p>
+    <div class="planner-frame-wrap"><iframe class="planner-frame" src="farm-planner.html" title="Interactive Field Shift Farm Planner — select farm settings and Run to compare rotations" allow="fullscreen" data-i18n-attr="title:planner.frame"></iframe></div>
+    <p class="planner-caption page-width" data-i18n="planner.caption">The Field Shift planner. If it does not load, <a href="farm-planner.html" target="_blank" rel="noopener">open the tool in a separate tab</a>.</p>
   </main>
-  <footer class="site-footer page-width"><a class="footer-wordmark" href="index.html">Field Shift</a><p>Presented by <a href="https://github.com/Kadioglu-kerem" target="_blank" rel="noopener">Kerem Kadıoğlu</a> · Team Meimei, 2026</p><a href="research.html#sources">Sources &amp; notes</a></footer>
+  <footer class="site-footer page-width"><a class="footer-wordmark" href="index.html">Field Shift</a><p data-i18n="footer.credit">Presented by <a href="https://github.com/Kadioglu-kerem" target="_blank" rel="noopener">Kerem Kadıoğlu</a> · 2026</p><a href="research.html#sources" data-i18n="footer.sources">Sources &amp; notes</a></footer>
+  <span id="language-status" class="sr-only" role="status" aria-live="polite"></span>
 </body>
 </html>

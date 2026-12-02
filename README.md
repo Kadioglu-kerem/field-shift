@@ -2,11 +2,11 @@
 
 [Live website](https://kadioglu-kerem.github.io/field-shift/) · [Research notes](https://kadioglu-kerem.github.io/field-shift/research.html) · [Farm Planner](https://kadioglu-kerem.github.io/field-shift/planner.html)
 
-A public project presentation by **Kerem Kadıoğlu** for Team Meimei’s NASA Space Apps Challenge 2026 work on crop rotation, weather observations and harvest records.
+A public project presentation by **Kerem Kadıoğlu** for the collaborative NASA Space Apps Challenge 2026 work on crop rotation, weather observations and harvest records.
 
-This repository contains the website presentation and an embedded view of the team’s live Farm Planner at [fieldshift.zeynepunal.net/farm-planner](https://fieldshift.zeynepunal.net/farm-planner). The embedded planner keeps its original hosting and `/api/plan` service; GitHub Pages serves the presentation and does not run a separate scoring backend. A direct full-screen link is provided alongside the embed. The research facts and numerical results come from the existing Team Meimei project; this presentation adds no new model fitting or validation claims. The original shared project repository is unchanged.
+This repository contains the website presentation and a bilingual copy of the existing Field Shift Farm Planner. The planner uses the original embedded dataset and scoring functions locally; it does not require a separate backend. A full-screen link is provided alongside the embed. The research facts and numerical results come from the existing Field Shift project; this presentation adds no new model fitting or validation claims. The original shared project repository is unchanged.
 
-## Team Meimei
+## Project team
 
 Zeynep Ünal, Yiğit Şevki Kaplan, Kerem Kadıoğlu, Berk Çelik and Tutku Ece Kahraman.
 
@@ -20,8 +20,12 @@ GitHub Pages serves the `main` branch from the repository root. `.nojekyll` keep
 
 ## Attribution
 
-Research context: [the Team Meimei project journal](https://fieldshift.zeynepunal.net/) and the [NASA Space Apps challenge](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/).
+Research context: [the Field Shift project journal](https://fieldshift.zeynepunal.net/) and the [NASA Space Apps challenge](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/).
 
 Context image: NASA / Ross Walter, via [NASA’s HLS vegetation indices page](https://science.nasa.gov/mission/landsat/hls-vegetation-indices/). It is geographic context imagery, not a model input.
 
-Newsreader, DM Sans and IBM Plex Mono font licences are included under `assets/`. The embedded Farm Planner retains the original team implementation and depends on the live team service. The preview image shows the current Farm Planner interface.
+Newsreader, DM Sans and IBM Plex Mono font licences are included under `assets/`. The Farm Planner retains the original team’s dataset and scoring implementation. The preview image shows the current Farm Planner interface.
+
+## Languages
+
+The project, research notes and planner support English and Turkish. The top-right language selector stores the preference in this browser; the first visit follows the browser language. `?lang=en` and `?lang=tr` open a specific language. No translation service or API key is required.

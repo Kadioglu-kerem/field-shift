@@ -1,29 +1,23 @@
 (() => {
   'use strict';
 
-  const PANEL_LABELS = {
-    weather: 'Weather relationships',
-    transfer: 'Across countries',
-    turkey: 'Türkiye check',
+  const PANEL_KEYS = ['weather', 'transfer', 'turkey'];
+  const WEATHER_KEYS = {
+    Rain: 'rain', 'Root-zone wetness': 'wetness', 'Rain − evaporation': 'balance',
+    'Longest dry spell': 'dry', 'Evaporation demand': 'evaporation',
+    'Mean temperature': 'temperature', 'Growing degree days': 'gdd',
+    'Heat days (≥30 °C)': 'heat', 'Frost days': 'frost', 'Coldest night': 'coldest',
   };
-  const WEATHER_PHRASES = {
-    Rain: 'More seasonal rain',
-    'Root-zone wetness': 'Wetter soil around the roots',
-    'Rain − evaporation': 'More rainfall relative to evaporative demand',
-    'Longest dry spell': 'A longer dry spell',
-    'Evaporation demand': 'Higher evaporative demand',
-    'Mean temperature': 'A warmer average growing season',
-    'Growing degree days': 'More accumulated growing-season warmth',
-    'Heat days (≥30 °C)': 'More days at or above 30 °C',
-    'Frost days': 'More frost days',
-    'Coldest night': 'A warmer minimum nighttime temperature',
-  };
+  const t = (key, values = {}) => window.FieldShiftI18n.get(`research.${key}`, values);
+  const locale = () => window.FieldShiftI18n.language === 'tr' ? 'tr-TR' : 'en-US';
+  const cropLabel = (crop) => t(`crop.${crop}`);
+  const countryLabel = (country, compact = false) => t(`${compact ? 'countryShort' : 'country'}.${country}`);
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   function start() {
     const tabs = [...document.querySelectorAll('button[data-panel]')]
-      .filter((button) => Object.hasOwn(PANEL_LABELS, button.dataset.panel));
-    const panels = Object.fromEntries(Object.keys(PANEL_LABELS)
+      .filter((button) => PANEL_KEYS.includes(button.dataset.panel));
+    const panels = Object.fromEntries(PANEL_KEYS
       .map((key) => [key, document.getElementById(`panel-${key}`)]));
     const weatherContainer = document.getElementById('weather-table');
     const transferContainer = document.getElementById('transfer-table');
@@ -54,7 +48,7 @@
     }
     function signed(value, digits = 1) {
       const n = Math.abs(value) < Math.pow(10, -digits) / 2 ? 0 : value;
-      return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(digits);
+      return (n > 0 ? '+' : n < 0 ? '−' : '') + new Intl.NumberFormat(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Math.abs(n));
     }
     function score(value) {
       return `${signed(value, Number.isInteger(value) ? 0 : 1)}%`;
@@ -107,15 +101,16 @@
     function renderWeather(data) {
       if (!weatherContainer) return;
       const table = element('table', { class: 'research-table weather-relations' });
-      const caption = element('caption', {}, 'Weather and yield correlations across U.S. states, 2008–2024');
+      const caption = element('caption', {}, t('weatherCaption'));
       table.append(caption);
       const header = table.createTHead().insertRow();
-      header.append(element('th', { scope: 'col' }, 'Weather measure'));
-      data.columns.forEach((crop) => header.append(element('th', { scope: 'col' }, crop)));
+      header.append(element('th', { scope: 'col' }, t('weatherMeasure')));
+      data.columns.forEach((crop) => header.append(element('th', { scope: 'col' }, cropLabel(crop))));
       const body = table.createTBody();
       data.rows.forEach((row) => {
         const tr = body.insertRow();
-        tr.append(element('th', { scope: 'row' }, row.name));
+        const weatherKey = WEATHER_KEYS[row.name];
+        tr.append(element('th', { scope: 'row' }, t(`weather.${weatherKey}.name`)));
         row.values.forEach((rawValue, index) => {
           const value = Number(rawValue);
           const td = tr.insertCell();
@@ -123,18 +118,18 @@
           td.style.setProperty('--intensity', `${Math.min(100, Math.abs(value) * 180).toFixed(0)}%`);
           td.dataset.correlation = String(value);
           const button = element('button', { type: 'button', class: 'correlation-cell' }, signed(value, 2));
-          const condition = WEATHER_PHRASES[row.name] || row.name;
-          const crop = data.columns[index].toLowerCase();
+          const condition = t(`weather.${weatherKey}.phrase`);
+          const crop = cropLabel(data.columns[index]).toLocaleLowerCase(locale());
           const relationship = Math.abs(value) < 0.1
-            ? `${condition} showed little relationship with ${crop} yields.`
-            : `${condition} tended to accompany ${value < 0 ? 'lower' : 'higher'} yields for ${crop}.`;
-          const meaning = row.meaning ? `${row.meaning} ` : '';
-          attachTip(button, `${meaning}${relationship} Correlation: ${signed(value, 2)}. Correlation does not establish cause.`);
+            ? t('weatherWeak', { condition, crop })
+            : t('weatherStrong', { condition, crop, direction: t(value < 0 ? 'lower' : 'higher') });
+          const meaning = t(`weather.${weatherKey}.meaning`);
+          attachTip(button, t('weatherTooltip', { meaning, relationship, value: signed(value, 2) }));
           td.append(button);
         });
       });
       weatherContainer.replaceChildren(table);
-      scrollRegion(weatherContainer, 'Weather correlations. Scroll horizontally on small screens.');
+      scrollRegion(weatherContainer, t('weatherScroll'));
     }
 
     function highlightCountry(country) {
@@ -145,46 +140,57 @@
       table.querySelectorAll('[data-country]').forEach((cell) => {
         cell.classList.toggle('is-highlighted', Boolean(country) && cell.dataset.country === country);
       });
-      if (country) setStatus(`${country === 'US' ? 'United States' : country} highlighted. All country results remain visible.`);
-      else setStatus('All country results shown. 17 of 22 country-transfer tests passed.');
+      if (country) setStatus(t('countryHighlighted', { country: countryLabel(country) }));
+      else setStatus(t('allCountriesStatus', { passed: research.transfer.passed, total: research.transfer.total }));
     }
     function renderTransfer(data) {
       if (!transferContainer) return;
       const table = element('table', { class: 'research-table country-transfer' });
-      table.append(element('caption', {}, `Country held out of fitting: ${data.passed} of ${data.total} tests passed`));
+      table.append(element('caption', {}, t('transferCaption', { passed: data.passed, total: data.total })));
       const header = table.createTHead().insertRow();
-      header.append(element('th', { scope: 'col' }, 'Crop'));
-      data.countries.forEach((country) => header.append(element('th', { scope: 'col', 'data-country': country }, country)));
+      header.append(element('th', { scope: 'col' }, t('cropHeading')));
+      data.countries.forEach((country) => header.append(element('th', { scope: 'col', 'data-country': country }, countryLabel(country, true))));
       const body = table.createTBody();
       data.rows.forEach((row) => {
         const tr = body.insertRow();
-        tr.append(element('th', { scope: 'row' }, row.crop));
+        tr.append(element('th', { scope: 'row' }, cropLabel(row.crop)));
         row.values.forEach((result, index) => {
           const td = tr.insertCell();
           const country = data.countries[index];
           td.dataset.country = country;
           if (!result || result.value === null || result.value === undefined) {
             td.className = 'is-missing';
-            td.textContent = 'No data';
+            td.textContent = t('noData');
+            td.setAttribute('aria-label', t('noDataAria', { crop: cropLabel(row.crop), country: countryLabel(country) }));
             return;
           }
           const passed = result.passed === true;
           td.className = passed ? 'is-pass' : 'is-fail';
           td.append(element('span', { class: 'transfer-score' }, score(Number(result.value))));
-          td.append(element('span', { class: 'validation-flag' }, passed ? 'Pass' : 'Fail'));
-          td.setAttribute('aria-label', `${row.crop}, ${country}: ${score(Number(result.value))} of variation explained; ${passed ? 'passed' : 'did not pass'} the project’s test.`);
+          td.append(element('span', { class: 'validation-flag' }, t(passed ? 'pass' : 'fail')));
+          td.setAttribute('aria-label', t('transferCellAria', { crop: cropLabel(row.crop), country: countryLabel(country), score: score(Number(result.value)), verdict: t(passed ? 'passed' : 'didNotPass') }));
         });
       });
       transferContainer.replaceChildren(table);
-      scrollRegion(transferContainer, 'Crop model results by held-out country. Scroll horizontally on small screens.');
+      scrollRegion(transferContainer, t('transferScroll'));
       if (countrySelect) {
         const previous = countrySelect.value;
-        countrySelect.replaceChildren(element('option', { value: '' }, 'All countries'));
-        data.countries.forEach((country) => countrySelect.append(element('option', { value: country }, country === 'US' ? 'United States' : country)));
+        countrySelect.replaceChildren(element('option', { value: '' }, t('allCountries')));
+        data.countries.forEach((country) => countrySelect.append(element('option', { value: country }, countryLabel(country))));
         if (data.countries.includes(previous)) countrySelect.value = previous;
-        if (!countrySelect.hasAttribute('aria-label')) countrySelect.setAttribute('aria-label', 'Highlight a country in the comparison');
+        countrySelect.setAttribute('aria-label', t('highlightAria'));
         highlightCountry(countrySelect.value);
       }
+    }
+
+    function renderNdvi(data) {
+      const container = document.getElementById('ndvi-years');
+      if (!container || !Array.isArray(data?.years)) return;
+      container.replaceChildren(...data.years.map((point) => {
+        const row = element('div', { class: Number(point.difference) < 0 ? 'is-negative' : 'is-positive' });
+        row.append(element('span', {}, String(point.year)), element('strong', {}, signed(Number(point.difference), 3)));
+        return row;
+      }));
     }
 
     function chartWidth() {
@@ -204,9 +210,9 @@
       table.classList.remove('sr-only');
       table.removeAttribute('style');
       if (table.parentElement !== wrapper) wrapper.append(table);
-      table.replaceChildren(element('caption', {}, 'Common wheat in Türkiye: area-weighted national yield departures from trend (%). The 2013 record is unavailable.'));
+      table.replaceChildren(element('caption', {}, t('turkeyTableCaption')));
       const head = table.createTHead().insertRow();
-      ['Year', 'Recorded (%)', 'Estimated (%)'].forEach((label) => head.append(element('th', { scope: 'col' }, label)));
+      ['year', 'recordedHeader', 'estimatedHeader'].forEach((key) => head.append(element('th', { scope: 'col' }, t(key))));
       const body = table.createTBody();
       points.forEach((point) => {
         const row = body.insertRow();
@@ -236,8 +242,8 @@
       chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
       chart.setAttribute('role', 'img');
       chart.setAttribute('aria-labelledby', 'turkey-chart-title turkey-chart-description');
-      chart.append(svgElement('title', { id: 'turkey-chart-title' }, 'Common wheat in Türkiye: recorded and estimated yield departures'));
-      chart.append(svgElement('desc', { id: 'turkey-chart-description' }, 'Area-weighted national percentages above or below trend, 2011–2024. There is no record for 2013. Estimates use weather observed during the growing season.'));
+      chart.append(svgElement('title', { id: 'turkey-chart-title' }, t('turkeyChartTitle')));
+      chart.append(svgElement('desc', { id: 'turkey-chart-description' }, t('turkeyChartDescription')));
       const first = points[0].year;
       const last = points[points.length - 1].year;
       const values = points.flatMap((point) => [point.recorded, point.estimated]);
@@ -263,7 +269,7 @@
       const tickCount = Math.min(compact ? 4 : 7, last - first + 1);
       [...new Set(Array.from({ length: tickCount }, (_, i) => Math.round(first + ((last - first) * i) / Math.max(1, tickCount - 1))))]
         .forEach((year) => grid.append(svgElement('text', { x: x(year), y: height - 13, class: 'research-axis', 'text-anchor': 'middle', 'font-size': 14, fill: '#756e67' }, String(year))));
-      grid.append(svgElement('text', { x: margin.left, y: 17, class: 'research-axis chart-unit', 'font-size': 14, fill: '#756e67' }, compact ? 'Yield departure (%)' : 'Yield departure from trend (%)'));
+      grid.append(svgElement('text', { x: margin.left, y: 17, class: 'research-axis chart-unit', 'font-size': 14, fill: '#756e67' }, t(compact ? 'chartUnitShort' : 'chartUnitLong')));
       chart.append(grid);
       const colors = { recorded: '#2b2926', estimated: '#ad7c3a' };
       for (const key of ['recorded', 'estimated']) {
@@ -281,7 +287,7 @@
         chart.append(line);
       }
       points.forEach((point) => {
-        const label = `${point.year}: recorded ${signed(point.recorded)}%; estimated ${signed(point.estimated)}%.`;
+        const label = t('yearTooltip', { year: point.year, recorded: signed(point.recorded), estimated: signed(point.estimated) });
         const group = svgElement('g', { class: 'research-year', 'data-year': point.year, tabindex: 0, role: 'img', 'aria-label': label });
         group.append(svgElement('title', {}, label));
         group.append(svgElement('rect', { x: x(point.year) - 12, y: margin.top, width: 24, height: plotHeight, fill: 'transparent', 'aria-hidden': 'true' }));
@@ -321,7 +327,7 @@
     }
 
     function activatePanel(key, options = {}) {
-      if (!Object.hasOwn(PANEL_LABELS, key)) key = 'weather';
+      if (!PANEL_KEYS.includes(key)) key = 'weather';
       selectedPanel = key;
       hideTip();
       tabs.forEach((tab) => {
@@ -342,9 +348,9 @@
       });
       if (options.updateHash) history.replaceState(null, '', `#${key}`);
       if (research) {
-        setStatus(`${PANEL_LABELS[key]}. Published project results.`);
+        setStatus(t('publishedStatus', { panel: t(`panel.${key}`) }));
         if (key === 'turkey') window.requestAnimationFrame(() => renderTurkey());
-      } else if (!failed) setStatus('Loading the project’s published research data…');
+      } else if (!failed) setStatus(t('loadingStatus'));
     }
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => activatePanel(tab.dataset.panel, { updateHash: true }));
@@ -360,6 +366,16 @@
       });
     });
     if (countrySelect) countrySelect.addEventListener('change', () => highlightCountry(countrySelect.value));
+    document.addEventListener('fs:languagechange', () => {
+      hideTip();
+      if (research) {
+        renderWeather(research.weather);
+        renderTransfer(research.transfer);
+        renderNdvi(research.ndvi);
+        activatePanel(selectedPanel);
+      } else if (failed) setStatus(t('failedStatus'));
+      else activatePanel(selectedPanel);
+    });
     window.addEventListener('hashchange', () => activatePanel(location.hash.slice(1)));
     window.addEventListener('scroll', hideTip, { passive: true });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideTip(); });
@@ -401,11 +417,12 @@
         window.__fieldShiftResearch = data;
         renderWeather(data.weather);
         renderTransfer(data.transfer);
+        renderNdvi(data.ndvi);
         activatePanel(selectedPanel);
       })
       .catch(() => {
         failed = true;
-        setStatus('Research data could not be loaded. Reload this page to try again.');
+        setStatus(t('failedStatus'));
       });
   }
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Field Shift — shifted crop rows</title>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="#233d30"/>
+  <path d="M12 52V38l10-12V12 M22 52V38l10-12V12 M32 52V38l10-12V12 M42 52V38l10-12V12"
+        fill="none" stroke="#c9de80" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
